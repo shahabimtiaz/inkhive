@@ -21,13 +21,28 @@ freezing anybody else.
 It speaks the [Hocuspocus](https://github.com/ueberdosis/hocuspocus) protocol, so existing Tiptap editors
 connect with the standard provider.
 
-![The editor with two possible contradictions, each with both quotes side by side](docs/contradictions.png)
-
-*"Check for contradictions" on an invented case, with a small model running locally. The first result is a real
-contradiction, the second a false alarm: that is why both quotes are always shown.*
+![Three people write in the same document, with their names at their cursors](docs/editor.png)
 
 > Inkhive is an independent project, not affiliated with or endorsed by Tiptap GmbH.
 
+## What it looks like
+
+**Ask your documents.** Every answer names the passages it is based on, and one click opens the document there.
+
+![A question about hotel costs, answered with two quoted passages and the first one marked in the document](docs/ask.png)
+
+**Check for contradictions.** The first result is a real contradiction, the second a false alarm: that is why both
+quotes are always shown.
+
+![Two possible contradictions, each with both quotes side by side](docs/contradictions.png)
+
+| Comments | Versions |
+|---|---|
+| ![A comment with a reply next to the text it is about](docs/comments.png) | ![An older version with a button to restore it](docs/versions.png) |
+| **Dark mode and outline** | **On a phone** |
+| ![The editor in dark mode with the outline open](docs/dark.png) | <img src="docs/phone.png" alt="The editor on a phone" width="150"> |
+
+*All documents are invented. The answers come from a small model running on a laptop.*
 ## Quick start
 
 You need Docker and Node.js (only to generate secrets). Clone this repository, then run in its folder:
