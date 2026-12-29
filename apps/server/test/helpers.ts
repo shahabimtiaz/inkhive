@@ -180,3 +180,32 @@ export function wornDocument(paragraphs: number, edits: number): Uint8Array {
   })
   return Y.encodeStateAsUpdate(document)
 }
+
+/**
+ * A small document that takes far longer to open than any test waits, on any machine: many people typed one
+ * letter into the same text without seeing each other, and Yjs compares each letter with all that are before it.
+ */
+export function endlessDocument(people = 20_000): Uint8Array {
+  const bytes: number[] = []
+  const number = (value: number) => {
+    for (; value > 127; value = Math.floor(value / 128)) bytes.push((value % 128) | 128)
+    bytes.push(value)
+  }
+  const string = (value: string) => {
+    number(value.length)
+    for (const character of value) bytes.push(character.charCodeAt(0))
+  }
+  const TEXT = 4
+  const HAS_RIGHT_NEIGHBOUR = 64
+  number(people + 1)
+  // Yjs starts with the highest client id, so later letters go further to the right and pass all earlier ones.
+  for (let client = people; client > 0; client--) {
+    for (const value of [1, client, 0, TEXT | HAS_RIGHT_NEIGHBOUR, 0, people - client]) number(value)
+    string('y')
+  }
+  for (const value of [1, 0, 0, TEXT, 1]) number(value)
+  string('text')
+  string('x'.repeat(people))
+  number(0)
+  return Uint8Array.from(bytes)
+}

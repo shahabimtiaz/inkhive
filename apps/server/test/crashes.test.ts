@@ -5,7 +5,7 @@ import { test, type TestContext } from 'node:test'
 import { Worker } from 'node:worker_threads'
 import { openStorage, type Storage } from '../src/storage/storage.ts'
 import { memoryLimits } from '../src/worker-host.ts'
-import { API_SECRET, doc, startServer, tempDir, type TestServer, token, until, wornDocument } from './helpers.ts'
+import { API_SECRET, doc, endlessDocument, startServer, tempDir, type TestServer, token, until, wornDocument } from './helpers.ts'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -69,7 +69,7 @@ test('a full shard makes further documents wait instead of crashing', { timeout:
 test('of several documents on a shard only the one that breaks it is set aside', { timeout: 60_000 }, async (t) => {
   const server = await startServer(t, { shards: 1, shardUnresponsiveMs: 1000 })
   const storage = storageOf(t, server.dataDir)
-  await storage.createDocument({ id: 'slow', title: 'Slow', state: wornDocument(3000, 700_000) })
+  await storage.createDocument({ id: 'slow', title: 'Slow', state: endlessDocument() })
   const light = await server.createDocument({ content: doc('fine') })
   const bystander = server.connect(light, await token())
   await bystander.synced()

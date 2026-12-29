@@ -221,10 +221,18 @@ test('a token may list many documents', async (t) => {
 test('a heavy request does not hold up reading other documents', async (t) => {
   const server = await startServer(t)
   const small = await server.createDocument({ content: doc('small') })
-  const finished: string[] = []
-  const heavy = server.createDocument({ content: doc(...Array.from({ length: 60_000 }, (_, i) => `line ${i}`)) })
-  await new Promise((resolve) => setTimeout(resolve, 400))
-  const read = server.api('GET', `/api/documents/${small}/content`)
-  await Promise.all([heavy.then(() => finished.push('heavy')), read.then(() => finished.push('small'))])
-  assert.deepEqual(finished, ['small', 'heavy'])
+  const startedAt = performance.now()
+  let heavyMs = 0
+  const heavy = server
+    .createDocument({ content: doc(...Array.from({ length: 60_000 }, (_, i) => `line ${i}`)) })
+    .then(() => (heavyMs = performance.now() - startedAt))
+  let longestRead = 0
+  while (!heavyMs) {
+    const readAt = performance.now()
+    assert.equal((await server.api('GET', `/api/documents/${small}/content`)).status, 200)
+    longestRead = Math.max(longestRead, performance.now() - readAt)
+  }
+  await heavy
+  // Waiting for the same thread would take nearly as long as the heavy request itself.
+  assert.ok(longestRead < heavyMs / 2, `a read took ${Math.round(longestRead)} of ${Math.round(heavyMs)} ms`)
 })

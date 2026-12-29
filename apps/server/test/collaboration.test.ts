@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import * as Y from 'yjs'
 import { applyUpdates } from '../src/content/state.ts'
 import { openStorage } from '../src/storage/storage.ts'
-import { API_SECRET, doc, startServer, tempDir, TestClient, token, until, wornDocument } from './helpers.ts'
+import { API_SECRET, doc, endlessDocument, startServer, tempDir, TestClient, token, until, wornDocument } from './helpers.ts'
 
 test('edits reach other clients and survive a restart', async (t) => {
   const dataDir = await tempDir(t)
@@ -189,9 +189,10 @@ test('many saves are compacted without losing anything', async (t) => {
 
   const storage = openStorage({ databaseUrl: null, dataDir: server.dataDir })
   t.after(() => storage.close())
+  const text = async () => (await server.api('GET', `/api/documents/${id}/content?format=text`)).body.content
+  await until(async () => (await text()).endsWith('line 39'), 'the last edit is saved')
   await until(async () => (await storage.loadState(id))!.updates.length === 1, 'the log is merged after the last editor left')
-  const { body } = await server.api('GET', `/api/documents/${id}/content?format=text`)
-  assert.equal(body.content, Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\n'))
+  assert.equal(await text(), Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\n'))
   assert.equal((await server.api('GET', '/api/documents?query=line%2039')).body.documents.length, 1, 'the text is searchable')
 })
 
@@ -252,8 +253,7 @@ test('a stuck shard is replaced', { timeout: 40_000 }, async (t) => {
   const server = await startServer(t, { shardUnresponsiveMs: 1000, shards: 2, quarantineAfter: 1 })
   const storage = openStorage({ databaseUrl: null, dataDir: server.dataDir })
   t.after(() => storage.close())
-  // Decoding takes longer than the one second this server is willing to wait.
-  await storage.createDocument({ id: 'slow', title: 'Slow', state: wornDocument(3000, 700_000) })
+  await storage.createDocument({ id: 'slow', title: 'Slow', state: endlessDocument() })
   const client = server.connect('slow', await token())
   await until(() => client.refusal === 'quarantined', 'the slow document is set aside', 30_000)
   await until(async () => (await fetch(`${server.url}/ready`)).status === 200, 'the shard is back')

@@ -27,6 +27,7 @@ export class Maintenance {
   readonly #readers: WorkerHost<DecodingEvent>[]
   readonly #examining = new Set<string>()
   readonly #compacting = new Set<string>()
+  readonly #compactAgain = new Set<string>()
   readonly #dirty = new Set<string>()
   readonly #versionDue = new Map<string, number>()
 
@@ -110,7 +111,8 @@ export class Maintenance {
   }
 
   async #compact(documentId: string): Promise<void> {
-    if (this.#compacting.has(documentId)) return
+    // The one under way may have read the log before the last edits were saved.
+    if (this.#compacting.has(documentId)) return void this.#compactAgain.add(documentId)
     this.#compacting.add(documentId)
     this.#dirty.delete(documentId)
     try {
@@ -120,6 +122,7 @@ export class Maintenance {
       log.warn('Could not compact a document', { documentId, error })
     } finally {
       this.#compacting.delete(documentId)
+      if (this.#compactAgain.delete(documentId) && this.#dirty.has(documentId)) void this.#compact(documentId)
     }
   }
 

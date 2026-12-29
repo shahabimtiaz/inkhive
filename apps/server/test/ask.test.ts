@@ -8,7 +8,7 @@ import type { AskConfig, Config } from '../src/config.ts'
 import { replaceContent } from '../src/content/prosemirror.ts'
 import { openStorage } from '../src/storage/storage.ts'
 import { type FakeModels, firstLine, startFakeModels } from './fake-models.ts'
-import { doc, startServer, tempDir, type TestServer, token, until, wornDocument } from './helpers.ts'
+import { doc, endlessDocument, startServer, tempDir, type TestServer, token, until } from './helpers.ts'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
 
@@ -413,7 +413,7 @@ test('a document that crashes the index is set aside, and the others are still f
   const storage = openStorage({ databaseUrl: null, dataDir })
   await storage.migrate()
   await storage.createDocument({ id: 'fine', title: 'Fine', state: stateOf('Annual leave is 28 days.') })
-  await storage.createDocument({ id: 'slow', title: 'Slow', state: wornDocument(3000, 700_000) })
+  await storage.createDocument({ id: 'slow', title: 'Slow', state: endlessDocument() })
   const { api } = await startServer(t, { ask: askConfig(models.url), shardUnresponsiveMs: 1000 }, dataDir)
   t.after(() => storage.close())
   t.after(() => models.close())
