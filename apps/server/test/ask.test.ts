@@ -364,7 +364,11 @@ test('questions are still answered while many comparisons are running', async (t
   await createDocument({ content: doc('The gate closes at nine.') })
   let pair: number[] = []
   await until(async () => (pair = (await api('POST', '/api/contradictions')).body.pairs[0]), 'both are indexed')
-  const pairings = (await Promise.all(Array.from({ length: 6 }, () => api('POST', '/api/contradictions')))).map(({ status }) => status)
+  // Enough text that finding pairs takes longer than sending the requests.
+  const texts = Array.from({ length: 800 }, (_, index) => `topic${index % 200} number${index} ${'common words everywhere '.repeat(60)}`)
+  await createDocument({ content: doc(...texts) })
+  await until(async () => (await api('POST', '/api/contradictions')).body.compared > 500, 'the long document is indexed', 30_000)
+  const pairings = (await Promise.all(Array.from({ length: 12 }, () => api('POST', '/api/contradictions')))).map(({ status }) => status)
   assert.ok(pairings.includes(200) && pairings.includes(503), pairings.join())
   assert.equal((await api('POST', '/api/contradictions')).status, 200)
   models.compare = () => ({ delayMs: 700 })

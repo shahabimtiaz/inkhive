@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  # Worms that spread through stolen accounts hide in files that editors run by themselves, or behind long
+  # rows of spaces. This project has neither.
+  hidden-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: No editor autorun files
+        run: if git ls-files | grep -E '(^|/)(\.vscode|\.cursor|\.idea)/|^init(\.[cm]?js)?$'; then exit 1; fi
+      - name: No code behind long rows of spaces
+        run: if git grep -nIE '[ ]{150,}[^ ]'; then exit 1; fi
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -22,8 +32,8 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -35,17 +45,18 @@ jobs:
       - run: npm run build
 
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 has no browsers for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
         with:
           name: playwright-report
@@ -54,7 +65,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: node scripts/setup-env.mjs
       - run: docker compose up -d --build --wait --wait-timeout 120
       - run: curl --fail --silent http://localhost:3080/api/config

@@ -13,7 +13,7 @@
     "start": "node --disable-warning=ExperimentalWarning dist/main.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --disable-warning=ExperimentalWarning --test --test-timeout=60000 \"test/**/*.test.ts\""
+    "test": "node --disable-warning=ExperimentalWarning --test --test-timeout=180000 \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
