@@ -1,0 +1,67 @@
+# The container fills in the server's address and the DNS resolvers when it starts.
+
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  '' close;
+}
+
+# Keeps the address reported by a proxy in front of this one, such as the one that ends TLS.
+map $http_x_forwarded_proto $client_scheme {
+  default $http_x_forwarded_proto;
+  '' $scheme;
+}
+
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+  client_max_body_size 25m;
+
+  gzip on;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_min_length 1024;
+  gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
+  include /etc/nginx/snippets/security-headers.conf;
+
+  # With the address in a variable, nginx looks the name up again instead of once at the start, so
+  # the server container can be replaced while this one keeps running.
+  resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+  set $inkhive_server ${INKHIVE_SERVER_URL};
+
+  location /api/ {
+    include /etc/nginx/snippets/proxy-headers.conf;
+    proxy_pass $inkhive_server;
+    proxy_read_timeout 120s;
+  }
+
+  location /collab/ {
+    include /etc/nginx/snippets/proxy-headers.conf;
+    proxy_pass $inkhive_server;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+  }
+
+  # Their names change with their content.
+  location /assets/ {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+  }
+
+  # For the operator only, and only on the server container.
+  location = /metrics {
+    return 404;
+  }
+
+  location / {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

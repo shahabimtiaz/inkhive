@@ -1,0 +1,62 @@
+# Development: changes to the source show up at once. Needs no .env and shares nothing with production.
+#   npm run docker:dev      then open http://localhost:3090 and log in with "development"
+#
+# The secrets below are public. That is fine only because the ports are open to this computer alone.
+name: inkhive-dev
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  image: inkhive-dev
+  init: true
+
+services:
+  server:
+    <<: *app
+    working_dir: /app/apps/server
+    command: node --disable-warning=ExperimentalWarning --watch src/main.ts
+    environment:
+      PORT: 8080
+      DATA_DIR: /data
+      JWT_SECRET: development-only-jwt-secret-do-not-deploy
+      API_SECRET: development-only-api-secret-do-not-deploy
+      WORKSPACE_PASSWORD: development
+    ports:
+      - "127.0.0.1:${DEV_SERVER_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    develop:
+      watch:
+        - { action: sync, path: apps/server/src, target: /app/apps/server/src }
+        - { action: rebuild, path: package-lock.json }
+
+  web:
+    <<: *app
+    working_dir: /app/apps/web
+    command: npx vite --host 0.0.0.0
+    environment:
+      INKHIVE_SERVER: http://server:8080
+    ports:
+      - "127.0.0.1:${DEV_WEB_PORT:-3090}:3090"
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3090/"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    develop:
+      watch:
+        - { action: sync, path: apps/web/src, target: /app/apps/web/src }
+        - { action: sync, path: apps/web/public, target: /app/apps/web/public }
+        - { action: rebuild, path: package-lock.json }
+
+volumes:
+  data:

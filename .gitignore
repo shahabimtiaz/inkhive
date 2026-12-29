@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+.env
+*.log
+*.tsbuildinfo
+.DS_Store
+coverage/
+test-results/
+playwright-report/
+# Private working notes
+RESUME-*.md

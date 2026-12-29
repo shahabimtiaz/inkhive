@@ -1,0 +1,123 @@
+/*
+  Iron-gall ink on cool paper, with honey for whatever is active right now.
+  Honey is never used for decoration: if something is honey, it is on, open or alive.
+*/
+:root {
+  --desk: #e3e8f0;
+  --sheet: #fcfdfe;
+  --raised: #ffffff;
+  --ink: #1b2540;
+  --ink-soft: #55607a;
+  --rule: #cfd6e2;
+  --hover: #1b25400f;
+  --honey: #f2b632;
+  --honey-soft: #fbe6b0;
+  --on-honey: #1b2540;
+  --quill: #2c4c9c;
+  --danger: #b3282d;
+  --danger-soft: #fbe4e3;
+  --comment: #f2b6323d;
+  --comment-active: #f2b63280;
+  --shadow: 0 1px 2px #1b254014, 0 8px 28px #1b254026;
+
+  --ui: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif;
+  --text: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', serif;
+  --code: ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --desk: #10182a;
+  --sheet: #1a2439;
+  --raised: #243049;
+  --ink: #e4e9f4;
+  --ink-soft: #a3aec7;
+  --rule: #33405d;
+  --hover: #e4e9f414;
+  --honey-soft: #5a4717;
+  --quill: #a3baff;
+  --danger: #ff9d98;
+  --danger-soft: #4a2230;
+  --comment: #f2b63240;
+  --comment-active: #f2b63275;
+  --shadow: 0 1px 2px #0005, 0 10px 32px #0007;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 0.9375rem/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+blockquote {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+small {
+  font-size: 0.8125rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--quill);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

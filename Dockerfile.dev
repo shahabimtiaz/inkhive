@@ -1,0 +1,10 @@
+# Used by docker-compose.dev.yml only. Production images: apps/server/Dockerfile and apps/web/Dockerfile.
+FROM node:24-alpine
+WORKDIR /app
+RUN mkdir /data && chown node:node /app /data
+USER node
+COPY --chown=node package.json package-lock.json ./
+COPY --chown=node apps/server/package.json apps/server/
+COPY --chown=node apps/web/package.json apps/web/
+RUN npm ci --no-audit --no-fund
+COPY --chown=node . .
